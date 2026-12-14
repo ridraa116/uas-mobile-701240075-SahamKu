@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:sahamku/models/stock.dart';
+import 'package:sahamku/models/user.dart';
+import 'package:sahamku/utils/auth_validators.dart';
 import 'package:sahamku/utils/format.dart';
 import 'package:sahamku/utils/trade_logic.dart';
 import 'package:sahamku/widgets/state_views.dart';
@@ -27,12 +29,24 @@ void main() {
     );
   });
 
-  test('model Stock bisa diubah ke Map dan kembali', () {
+  test('model Stock bisa diubah ke JSON dan kembali', () {
     const stock =
         Stock(id: 1, code: 'BBCA', name: 'Bank', price: 110, previousPrice: 100);
-    final copy = Stock.fromMap(stock.toMap());
+    final copy = Stock.fromJson(stock.toJson());
     expect(copy.code, 'BBCA');
     expect(copy.changePercent, 10);
+  });
+
+  test('validasi email dan password', () {
+    expect(validateEmail('abc'), 'Email tidak valid');
+    expect(validateEmail('budi@contoh.com'), null);
+    expect(validatePassword('123'), 'Password minimal 6 karakter');
+  });
+
+  test('role admin dikenali', () {
+    const admin =
+        User(id: 1, name: 'Admin', email: 'a@b.com', role: 'admin', token: 't');
+    expect(User.fromJson(admin.toJson()).isAdmin, true);
   });
 
   test('format rupiah', () {

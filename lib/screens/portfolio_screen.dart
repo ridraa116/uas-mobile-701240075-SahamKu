@@ -57,6 +57,7 @@ class PortfolioScreen extends StatelessWidget {
                     children: [
                       Text('${stock.code} - ${holding.lots} lot',
                           style: theme.textTheme.titleMedium),
+                      if (!stock.isActive) const Text('Sudah tidak dijual, hanya bisa dilepas'),
                       Text('Harga rata-rata ${rupiah(holding.averagePrice)}'),
                       Text('Nilai ${rupiah(tradeTotal(stock.price, holding.lots))}'),
                       const SizedBox(height: 8),

@@ -42,6 +42,9 @@ class _TradeScreenState extends State<TradeScreen> {
       await market.trade(stock, widget.type, int.parse(_lots.text));
       navigator.pop();
       messenger.showSnackBar(const SnackBar(content: Text('Transaksi berhasil')));
+    } on StateError catch (e) {
+      messenger.showSnackBar(SnackBar(content: Text(e.message)));
+      if (mounted) setState(() => _processing = false);
     } catch (e) {
       messenger.showSnackBar(SnackBar(content: Text('Transaksi gagal: $e')));
       if (mounted) setState(() => _processing = false);

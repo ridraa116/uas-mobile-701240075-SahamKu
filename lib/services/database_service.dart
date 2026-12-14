@@ -6,27 +6,21 @@ import '../models/stock.dart';
 import '../models/trade.dart';
 import '../utils/trade_logic.dart';
 
-/// Semua akses SQLite ada di sini.
+/// Data milik user (saldo, portofolio, riwayat) disimpan di SQLite.
 class DatabaseService {
+  DatabaseService(this.userId);
+
+  final int userId;
   Database? _db;
 
   Future<Database> get database async => _db ??= await _open();
 
   Future<Database> _open() async {
-    final path = join(await getDatabasesPath(), 'sahamku.db');
+    final path = join(await getDatabasesPath(), 'sahamku_v2_$userId.db');
     return openDatabase(path, version: 1, onCreate: _create);
   }
 
   Future<void> _create(Database db, int version) async {
-    await db.execute('''
-      CREATE TABLE stocks(
-        id INTEGER PRIMARY KEY AUTOINCREMENT,
-        code TEXT NOT NULL UNIQUE,
-        name TEXT NOT NULL,
-        price INTEGER NOT NULL,
-        previous_price INTEGER NOT NULL
-      )
-    ''');
     await db.execute('''
       CREATE TABLE holdings(
         stock_id INTEGER PRIMARY KEY,
@@ -47,38 +41,6 @@ class DatabaseService {
     ''');
     await db.execute('CREATE TABLE account(balance INTEGER NOT NULL)');
     await db.insert('account', {'balance': initialBalance});
-
-    // Data contoh. Harga ini fiktif, hanya untuk simulasi.
-    const samples = [
-      Stock(code: 'BBCA', name: 'Bank Central Asia', price: 9000, previousPrice: 8900),
-      Stock(code: 'BBRI', name: 'Bank Rakyat Indonesia', price: 4200, previousPrice: 4300),
-      Stock(code: 'TLKM', name: 'Telkom Indonesia', price: 3000, previousPrice: 2950),
-      Stock(code: 'ASII', name: 'Astra International', price: 5100, previousPrice: 5100),
-    ];
-    for (final stock in samples) {
-      await db.insert('stocks', stock.toMap());
-    }
-  }
-
-  Future<List<Stock>> getStocks() async {
-    final db = await database;
-    final rows = await db.query('stocks', orderBy: 'code');
-    return rows.map(Stock.fromMap).toList();
-  }
-
-  Future<void> insertStock(Stock stock) async {
-    final db = await database;
-    await db.insert('stocks', stock.toMap());
-  }
-
-  Future<void> updateStock(Stock stock) async {
-    final db = await database;
-    await db.update('stocks', stock.toMap(), where: 'id = ?', whereArgs: [stock.id]);
-  }
-
-  Future<void> deleteStock(int id) async {
-    final db = await database;
-    await db.delete('stocks', where: 'id = ?', whereArgs: [id]);
   }
 
   Future<List<Holding>> getHoldings() async {

@@ -6,7 +6,6 @@ import '../utils/format.dart';
 import '../widgets/change_label.dart';
 import '../widgets/state_views.dart';
 import 'stock_detail_screen.dart';
-import 'stock_form_screen.dart';
 
 class MarketScreen extends StatefulWidget {
   const MarketScreen({super.key});
@@ -22,39 +21,44 @@ class _MarketScreenState extends State<MarketScreen> {
   Widget build(BuildContext context) {
     final market = context.watch<MarketProvider>();
     final query = _query.toLowerCase();
-    final result = market.stocks
+    final result = market.activeStocks
         .where((s) =>
             s.code.toLowerCase().contains(query) || s.name.toLowerCase().contains(query))
         .toList();
 
-    return Scaffold(
-      floatingActionButton: FloatingActionButton.extended(
-        onPressed: () => Navigator.push(
-          context,
-          MaterialPageRoute(builder: (_) => const StockFormScreen()),
-        ),
-        icon: const Icon(Icons.add),
-        label: const Text('Tambah saham'),
-      ),
-      body: Column(
-        children: [
-          Padding(
-            padding: const EdgeInsets.all(12),
-            child: TextFormField(
-              initialValue: _query,
-              decoration: const InputDecoration(
-                prefixIcon: Icon(Icons.search),
-                hintText: 'Cari kode atau nama saham',
-                border: OutlineInputBorder(),
-              ),
-              onChanged: (v) => setState(() => _query = v),
+    return Column(
+      children: [
+        Padding(
+          padding: const EdgeInsets.all(12),
+          child: TextFormField(
+            initialValue: _query,
+            decoration: const InputDecoration(
+              prefixIcon: Icon(Icons.search),
+              hintText: 'Cari kode atau nama saham',
+              border: OutlineInputBorder(),
             ),
+            onChanged: (v) => setState(() => _query = v),
           ),
-          Expanded(
+        ),
+        Expanded(
+          // Tarik ke bawah untuk mengambil harga terbaru dari admin.
+          child: RefreshIndicator(
+            onRefresh: () async {
+              final messenger = ScaffoldMessenger.of(context);
+              try {
+                await market.refresh();
+              } catch (e) {
+                messenger.showSnackBar(SnackBar(content: Text('$e')));
+              }
+            },
             child: result.isEmpty
-                ? const EmptyView(message: 'Saham tidak ditemukan', icon: Icons.search_off)
+                ? ListView(
+                    children: const [
+                      EmptyView(message: 'Saham tidak ditemukan', icon: Icons.search_off),
+                    ],
+                  )
                 : ListView.builder(
-                    padding: const EdgeInsets.only(bottom: 88),
+                    physics: const AlwaysScrollableScrollPhysics(),
                     itemCount: result.length,
                     itemBuilder: (context, i) {
                       final stock = result[i];
@@ -80,8 +84,8 @@ class _MarketScreenState extends State<MarketScreen> {
                     },
                   ),
           ),
-        ],
-      ),
+        ),
+      ],
     );
   }
 }

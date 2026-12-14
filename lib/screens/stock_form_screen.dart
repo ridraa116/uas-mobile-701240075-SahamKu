@@ -43,7 +43,7 @@ class _StockFormScreenState extends State<StockFormScreen> {
     if (!RegExp(r'^[A-Z]{4}$').hasMatch(code)) return 'Kode harus 4 huruf';
     final duplicate = context
         .read<MarketProvider>()
-        .stocks
+        .activeStocks
         .any((s) => s.code == code && s.id != widget.stock?.id);
     return duplicate ? 'Kode sudah dipakai' : null;
   }

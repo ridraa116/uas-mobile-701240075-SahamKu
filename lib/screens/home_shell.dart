@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
 import '../providers/market_provider.dart';
+import '../widgets/logout_button.dart';
 import '../widgets/state_views.dart';
 import 'history_screen.dart';
 import 'market_screen.dart';
@@ -35,7 +36,10 @@ class _HomeShellState extends State<HomeShell> {
     }
 
     return Scaffold(
-      appBar: AppBar(title: Text(_titles[_index])),
+      appBar: AppBar(
+        title: Text(_titles[_index]),
+        actions: const [LogoutButton()],
+      ),
       body: body,
       bottomNavigationBar: NavigationBar(
         selectedIndex: _index,

@@ -4,13 +4,16 @@ import '../models/holding.dart';
 import '../models/stock.dart';
 import '../models/trade.dart';
 import '../services/database_service.dart';
+import '../services/stock_service.dart';
 import '../utils/trade_logic.dart';
 
 /// State aplikasi yang dipakai bersama oleh beberapa halaman.
 class MarketProvider extends ChangeNotifier {
-  MarketProvider(this._service);
+  MarketProvider(this._database, this._stockService, {required this.isAdmin});
 
-  final DatabaseService _service;
+  final DatabaseService _database;
+  final StockService _stockService;
+  final bool isAdmin;
 
   List<Stock> stocks = [];
   List<Holding> holdings = [];
@@ -24,7 +27,7 @@ class MarketProvider extends ChangeNotifier {
     error = null;
     notifyListeners();
     try {
-      await _refresh();
+      await _fetch();
     } catch (e) {
       error = 'Gagal memuat data: $e';
     }
@@ -32,12 +35,27 @@ class MarketProvider extends ChangeNotifier {
     notifyListeners();
   }
 
-  Future<void> _refresh() async {
-    stocks = await _service.getStocks();
-    holdings = await _service.getHoldings();
-    trades = await _service.getTrades();
-    balance = await _service.getBalance();
+  /// Memuat ulang tanpa layar loading, dipakai saat daftar ditarik ke bawah.
+  Future<void> refresh() async {
+    await _fetch();
+    notifyListeners();
   }
+
+  Future<void> _fetch() async {
+    stocks = await _stockService.getStocks();
+    // Admin tidak bertransaksi, jadi tidak perlu data lokal.
+    if (isAdmin) return;
+    await _fetchLocal();
+  }
+
+  Future<void> _fetchLocal() async {
+    holdings = await _database.getHoldings();
+    trades = await _database.getTrades();
+    balance = await _database.getBalance();
+  }
+
+  /// Saham yang masih dijual di pasar.
+  List<Stock> get activeStocks => stocks.where((s) => s.isActive).toList();
 
   Stock? stockById(int id) {
     for (final stock in stocks) {
@@ -73,29 +91,34 @@ class MarketProvider extends ChangeNotifier {
   }
 
   Future<void> addStock(Stock stock) async {
-    await _service.insertStock(stock);
-    await _refresh();
-    notifyListeners();
+    await _stockService.insertStock(stock);
+    await refresh();
   }
 
   Future<void> updateStock(Stock stock) async {
-    await _service.updateStock(stock);
-    await _refresh();
-    notifyListeners();
+    await _stockService.updateStock(stock);
+    await refresh();
   }
 
   Future<void> deleteStock(int id) async {
-    if (holdingFor(id) != null) {
-      throw StateError('Jual dulu saham ini sebelum menghapusnya');
-    }
-    await _service.deleteStock(id);
-    await _refresh();
-    notifyListeners();
+    await _stockService.deleteStock(id);
+    await refresh();
   }
 
   Future<void> trade(Stock stock, TradeType type, int lots) async {
-    await _service.executeTrade(stock: stock, type: type, lots: lots);
-    await _refresh();
+    // Ambil harga terbaru dulu, karena admin bisa mengubahnya kapan saja.
+    await refresh();
+    final latest = stockById(stock.id!);
+    if (latest == null || (type == TradeType.buy && !latest.isActive)) {
+      throw StateError('Saham sudah tidak dijual');
+    }
+    if (latest.price != stock.price) {
+      throw StateError('Harga berubah. Periksa lagi totalnya.');
+    }
+    await _database.executeTrade(stock: latest, type: type, lots: lots);
+    // Cukup data lokal, agar transaksi yang sudah tersimpan tidak dianggap gagal
+    // bila koneksi putus.
+    await _fetchLocal();
     notifyListeners();
   }
 }
