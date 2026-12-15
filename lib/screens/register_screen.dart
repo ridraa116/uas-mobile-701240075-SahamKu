@@ -3,6 +3,7 @@ import 'package:provider/provider.dart';
 
 import '../providers/auth_provider.dart';
 import '../utils/auth_validators.dart';
+import '../widgets/auth_layout.dart';
 
 class RegisterScreen extends StatefulWidget {
   const RegisterScreen({super.key});
@@ -45,40 +46,50 @@ class _RegisterScreenState extends State<RegisterScreen> {
 
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
-      appBar: AppBar(title: const Text('Daftar Akun')),
-      body: Form(
+    return AuthLayout(
+      title: 'Daftar akun',
+      child: Form(
         key: _formKey,
-        child: ListView(
-          padding: const EdgeInsets.all(24),
+        child: Column(
           children: [
             TextFormField(
               controller: _name,
-              decoration: const InputDecoration(labelText: 'Nama lengkap'),
+              decoration: const InputDecoration(
+                  labelText: 'Nama lengkap', prefixIcon: Icon(Icons.person_outline)),
               validator: validateName,
             ),
+            const SizedBox(height: 12),
             TextFormField(
               controller: _email,
               keyboardType: TextInputType.emailAddress,
-              decoration: const InputDecoration(labelText: 'Email'),
+              decoration: const InputDecoration(
+                  labelText: 'Email', prefixIcon: Icon(Icons.mail_outline)),
               validator: validateEmail,
             ),
+            const SizedBox(height: 12),
             TextFormField(
               controller: _password,
               obscureText: true,
-              decoration: const InputDecoration(labelText: 'Password'),
+              decoration: const InputDecoration(
+                  labelText: 'Password', prefixIcon: Icon(Icons.lock_outline)),
               validator: validatePassword,
             ),
+            const SizedBox(height: 12),
             TextFormField(
               controller: _confirm,
               obscureText: true,
-              decoration: const InputDecoration(labelText: 'Ulangi password'),
+              decoration: const InputDecoration(
+                  labelText: 'Ulangi password', prefixIcon: Icon(Icons.lock_outline)),
               validator: (v) => v == _password.text ? null : 'Password tidak sama',
             ),
-            const SizedBox(height: 24),
+            const SizedBox(height: 20),
             FilledButton(
               onPressed: _processing ? null : _submit,
               child: Text(_processing ? 'Memproses...' : 'Daftar'),
+            ),
+            TextButton(
+              onPressed: _processing ? null : () => Navigator.pop(context),
+              child: const Text('Sudah punya akun? Masuk'),
             ),
           ],
         ),

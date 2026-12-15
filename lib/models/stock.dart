@@ -23,25 +23,25 @@ class Stock {
     return (price - previousPrice) / previousPrice * 100;
   }
 
-  factory Stock.fromJson(Map<String, dynamic> json) {
+  factory Stock.fromMap(Map<String, Object?> map) {
     return Stock(
-      id: json['id'] as int?,
-      code: json['code'] as String,
-      name: json['name'] as String,
-      price: json['price'] as int,
-      previousPrice: json['previous_price'] as int,
-      isActive: json['is_active'] as bool,
+      id: map['id'] as int?,
+      code: map['code'] as String,
+      name: map['name'] as String,
+      price: map['price'] as int,
+      previousPrice: map['previous_price'] as int,
+      isActive: map['is_active'] == 1,
     );
   }
 
-  Map<String, dynamic> toJson() {
+  Map<String, Object?> toMap() {
     return {
       'id': id,
       'code': code,
       'name': name,
       'price': price,
       'previous_price': previousPrice,
-      'is_active': isActive,
+      'is_active': isActive ? 1 : 0,
     };
   }
 }

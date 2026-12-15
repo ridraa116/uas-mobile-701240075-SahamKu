@@ -1,37 +1,46 @@
-import 'dart:convert';
-
 import 'package:shared_preferences/shared_preferences.dart';
 
 import '../models/user.dart';
-import 'api_client.dart';
+import 'database_service.dart';
 
-/// Komunikasi dengan API PHP dan penyimpanan sesi login di HP.
+/// Kesalahan yang pesannya boleh ditampilkan ke pengguna.
+class AuthException implements Exception {
+  const AuthException(this.message);
+
+  final String message;
+
+  @override
+  String toString() => message;
+}
+
+/// Login, register, dan penyimpanan sesi agar tidak perlu login ulang.
 class AuthService {
-  static const _sessionKey = 'user';
+  AuthService(this._database);
 
-  Future<User> login(String email, String password) {
-    return _post('login.php', {'email': email, 'password': password});
+  static const _sessionKey = 'user_id';
+  final DatabaseService _database;
+
+  Future<User> login(String email, String password) async {
+    final user = await _database.findUser(email.toLowerCase(), password);
+    if (user == null) throw const AuthException('Email atau password salah');
+    return user;
   }
 
-  Future<User> register(String name, String email, String password) {
-    return _post('register.php', {'name': name, 'email': email, 'password': password});
-  }
-
-  Future<User> _post(String file, Map<String, String> body) async {
-    final data = await apiRequest('POST', file, body: body);
-    return User.fromJson(data['user'] as Map<String, dynamic>);
+  Future<User> register(String name, String email, String password) async {
+    final user = await _database.createUser(name, email.toLowerCase(), password);
+    if (user == null) throw const AuthException('Email sudah terdaftar');
+    return user;
   }
 
   Future<User?> loadSession() async {
     final prefs = await SharedPreferences.getInstance();
-    final text = prefs.getString(_sessionKey);
-    if (text == null) return null;
-    return User.fromJson(jsonDecode(text) as Map<String, dynamic>);
+    final id = prefs.getInt(_sessionKey);
+    return id == null ? null : _database.userById(id);
   }
 
   Future<void> saveSession(User user) async {
     final prefs = await SharedPreferences.getInstance();
-    await prefs.setString(_sessionKey, jsonEncode(user.toJson()));
+    await prefs.setInt(_sessionKey, user.id);
   }
 
   Future<void> clearSession() async {

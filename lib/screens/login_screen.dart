@@ -3,6 +3,7 @@ import 'package:provider/provider.dart';
 
 import '../providers/auth_provider.dart';
 import '../utils/auth_validators.dart';
+import '../widgets/auth_layout.dart';
 import 'register_screen.dart';
 
 class LoginScreen extends StatefulWidget {
@@ -17,6 +18,7 @@ class _LoginScreenState extends State<LoginScreen> {
   final _email = TextEditingController();
   final _password = TextEditingController();
   bool _processing = false;
+  bool _hidden = true;
 
   @override
   void dispose() {
@@ -39,28 +41,34 @@ class _LoginScreenState extends State<LoginScreen> {
 
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
-      appBar: AppBar(title: const Text('Masuk ke SahamKu')),
-      body: Form(
+    return AuthLayout(
+      title: 'Masuk',
+      child: Form(
         key: _formKey,
-        child: ListView(
-          padding: const EdgeInsets.all(24),
+        child: Column(
           children: [
-            Icon(Icons.candlestick_chart,
-                size: 80, color: Theme.of(context).colorScheme.primary),
             TextFormField(
               controller: _email,
               keyboardType: TextInputType.emailAddress,
-              decoration: const InputDecoration(labelText: 'Email'),
+              decoration: const InputDecoration(
+                  labelText: 'Email', prefixIcon: Icon(Icons.mail_outline)),
               validator: validateEmail,
             ),
+            const SizedBox(height: 12),
             TextFormField(
               controller: _password,
-              obscureText: true,
-              decoration: const InputDecoration(labelText: 'Password'),
+              obscureText: _hidden,
+              decoration: InputDecoration(
+                labelText: 'Password',
+                prefixIcon: const Icon(Icons.lock_outline),
+                suffixIcon: IconButton(
+                  icon: Icon(_hidden ? Icons.visibility : Icons.visibility_off),
+                  onPressed: () => setState(() => _hidden = !_hidden),
+                ),
+              ),
               validator: validatePassword,
             ),
-            const SizedBox(height: 24),
+            const SizedBox(height: 20),
             FilledButton(
               onPressed: _processing ? null : _submit,
               child: Text(_processing ? 'Memproses...' : 'Masuk'),

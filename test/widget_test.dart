@@ -4,6 +4,7 @@ import 'package:sahamku/models/stock.dart';
 import 'package:sahamku/models/user.dart';
 import 'package:sahamku/utils/auth_validators.dart';
 import 'package:sahamku/utils/format.dart';
+import 'package:sahamku/utils/password.dart';
 import 'package:sahamku/utils/trade_logic.dart';
 import 'package:sahamku/widgets/state_views.dart';
 
@@ -29,10 +30,10 @@ void main() {
     );
   });
 
-  test('model Stock bisa diubah ke JSON dan kembali', () {
+  test('model Stock bisa diubah ke Map dan kembali', () {
     const stock =
         Stock(id: 1, code: 'BBCA', name: 'Bank', price: 110, previousPrice: 100);
-    final copy = Stock.fromJson(stock.toJson());
+    final copy = Stock.fromMap(stock.toMap());
     expect(copy.code, 'BBCA');
     expect(copy.changePercent, 10);
   });
@@ -44,9 +45,15 @@ void main() {
   });
 
   test('role admin dikenali', () {
-    const admin =
-        User(id: 1, name: 'Admin', email: 'a@b.com', role: 'admin', token: 't');
-    expect(User.fromJson(admin.toJson()).isAdmin, true);
+    const admin = User(id: 1, name: 'Admin', email: 'a@b.com', role: 'admin');
+    expect(User.fromMap(admin.toMap()).isAdmin, true);
+  });
+
+  test('hash password konsisten dan tidak menyimpan teks asli', () {
+    final hash = hashPassword('rahasia1', 'salt');
+    expect(hash, hashPassword('rahasia1', 'salt'));
+    expect(hash, isNot(hashPassword('rahasia2', 'salt')));
+    expect(hash.contains('rahasia1'), false);
   });
 
   test('format rupiah', () {

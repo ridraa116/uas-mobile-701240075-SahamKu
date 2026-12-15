@@ -95,20 +95,25 @@ class _StockFormScreenState extends State<StockFormScreen> {
               controller: _code,
               textCapitalization: TextCapitalization.characters,
               maxLength: 4,
-              decoration: const InputDecoration(labelText: 'Kode saham'),
+              decoration: const InputDecoration(
+                  labelText: 'Kode saham', prefixIcon: Icon(Icons.tag)),
               validator: _validateCode,
             ),
+            const SizedBox(height: 12),
             TextFormField(
               controller: _name,
-              decoration: const InputDecoration(labelText: 'Nama perusahaan'),
+              decoration: const InputDecoration(
+                  labelText: 'Nama perusahaan', prefixIcon: Icon(Icons.business)),
               validator: (v) =>
                   (v ?? '').trim().length < 3 ? 'Nama minimal 3 karakter' : null,
             ),
+            const SizedBox(height: 12),
             TextFormField(
               controller: _price,
               keyboardType: TextInputType.number,
               inputFormatters: [FilteringTextInputFormatter.digitsOnly],
-              decoration: const InputDecoration(labelText: 'Harga per lembar (Rp)'),
+              decoration: const InputDecoration(
+                  labelText: 'Harga per lembar (Rp)', prefixIcon: Icon(Icons.payments_outlined)),
               validator: (v) {
                 final price = int.tryParse(v ?? '');
                 if (price == null || price < 50) return 'Harga minimal 50';

@@ -4,8 +4,11 @@ import 'package:provider/provider.dart';
 import '../models/stock.dart';
 import '../providers/market_provider.dart';
 import '../utils/format.dart';
+import '../widgets/app_card.dart';
+import '../widgets/gradient_panel.dart';
 import '../widgets/logout_button.dart';
 import '../widgets/state_views.dart';
+import '../widgets/stock_avatar.dart';
 import 'stock_form_screen.dart';
 
 /// Halaman admin (sekuritas): mengelola daftar saham.
@@ -63,19 +66,45 @@ class AdminHomeScreen extends StatelessWidget {
       body = const EmptyView(message: 'Belum ada saham');
     } else {
       body = ListView.builder(
-        padding: const EdgeInsets.only(bottom: 88),
-        itemCount: stocks.length,
+        padding: const EdgeInsets.fromLTRB(16, 16, 16, 88),
+        itemCount: stocks.length + 1,
         itemBuilder: (context, i) {
-          final stock = stocks[i];
-          return ListTile(
-            title: Text('${stock.code} - ${rupiah(stock.price)}'),
-            subtitle: Text(stock.name),
+          // Baris pertama berisi ringkasan.
+          if (i == 0) {
+            return Padding(
+              padding: const EdgeInsets.only(bottom: 16),
+              child: GradientPanel(
+                child: Text(
+                  '${stocks.length} saham terdaftar',
+                  style: const TextStyle(fontSize: 24, fontWeight: FontWeight.bold),
+                ),
+              ),
+            );
+          }
+          final stock = stocks[i - 1];
+          return AppCard(
             // Objek saham dikirim ke form untuk diubah.
             onTap: () => _openForm(context, stock),
-            trailing: IconButton(
-              tooltip: 'Hapus',
-              icon: const Icon(Icons.delete),
-              onPressed: () => _delete(context, stock),
+            child: Row(
+              children: [
+                StockAvatar(code: stock.code),
+                const SizedBox(width: 12),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text('${stock.code} - ${rupiah(stock.price)}',
+                          style: const TextStyle(fontWeight: FontWeight.bold)),
+                      Text(stock.name),
+                    ],
+                  ),
+                ),
+                IconButton(
+                  tooltip: 'Hapus',
+                  icon: const Icon(Icons.delete_outline),
+                  onPressed: () => _delete(context, stock),
+                ),
+              ],
             ),
           );
         },

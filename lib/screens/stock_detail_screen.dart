@@ -4,7 +4,9 @@ import 'package:provider/provider.dart';
 import '../models/trade.dart';
 import '../providers/market_provider.dart';
 import '../utils/format.dart';
+import '../widgets/app_card.dart';
 import '../widgets/change_label.dart';
+import '../widgets/gradient_panel.dart';
 import '../widgets/state_views.dart';
 import 'trade_screen.dart';
 
@@ -31,28 +33,44 @@ class StockDetailScreen extends StatelessWidget {
       );
     }
     final owned = market.holdingFor(stockId)?.lots ?? 0;
-    final theme = Theme.of(context);
 
     return Scaffold(
       appBar: AppBar(title: Text(stock.code)),
       body: ListView(
-        padding: const EdgeInsets.all(20),
+        padding: const EdgeInsets.all(16),
         children: [
-          Text(stock.name, style: theme.textTheme.titleLarge),
-          const SizedBox(height: 8),
-          Text(rupiah(stock.price), style: theme.textTheme.displaySmall),
-          ChangeLabel(value: stock.changePercent),
-          const SizedBox(height: 8),
-          Text('Harga sebelumnya: ${rupiah(stock.previousPrice)}'),
-          Text('Dimiliki: $owned lot (1 lot = 100 lembar)'),
-          if (!stock.isActive)
-            const Text('Saham ini sudah dihapus sekuritas. Hanya bisa dijual.'),
-          const SizedBox(height: 24),
+          GradientPanel(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(stock.name),
+                const SizedBox(height: 8),
+                Text(rupiah(stock.price),
+                    style: const TextStyle(fontSize: 34, fontWeight: FontWeight.bold)),
+                const SizedBox(height: 8),
+                ChangeLabel(value: stock.changePercent),
+              ],
+            ),
+          ),
+          const SizedBox(height: 16),
+          AppCard(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text('Harga sebelumnya: ${rupiah(stock.previousPrice)}'),
+                const SizedBox(height: 6),
+                Text('Dimiliki: $owned lot (1 lot = 100 lembar)'),
+                if (!stock.isActive)
+                  const Text('Saham ini sudah dihapus sekuritas. Hanya bisa dijual.'),
+              ],
+            ),
+          ),
+          const SizedBox(height: 12),
           FilledButton(
             onPressed: stock.isActive ? () => _openTrade(context, TradeType.buy) : null,
             child: const Text('Beli'),
           ),
-          const SizedBox(height: 8),
+          const SizedBox(height: 10),
           OutlinedButton(
             onPressed: owned == 0 ? null : () => _openTrade(context, TradeType.sell),
             child: const Text('Jual'),

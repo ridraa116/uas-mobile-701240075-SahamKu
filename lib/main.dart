@@ -8,20 +8,23 @@ import 'screens/home_shell.dart';
 import 'screens/login_screen.dart';
 import 'services/auth_service.dart';
 import 'services/database_service.dart';
-import 'services/stock_service.dart';
+import 'theme/app_theme.dart';
 
 void main() {
   WidgetsFlutterBinding.ensureInitialized();
+  final database = DatabaseService();
   runApp(
     ChangeNotifierProvider(
-      create: (_) => AuthProvider(AuthService())..loadSession(),
-      child: const SahamKuApp(),
+      create: (_) => AuthProvider(AuthService(database))..loadSession(),
+      child: SahamKuApp(database: database),
     ),
   );
 }
 
 class SahamKuApp extends StatelessWidget {
-  const SahamKuApp({super.key});
+  const SahamKuApp({super.key, required this.database});
+
+  final DatabaseService database;
 
   @override
   Widget build(BuildContext context) {
@@ -44,23 +47,15 @@ class SahamKuApp extends StatelessWidget {
       key: ValueKey(user?.id),
       title: 'SahamKu',
       debugShowCheckedModeBanner: false,
-      theme: ThemeData(
-        useMaterial3: true,
-        colorScheme: ColorScheme.fromSeed(seedColor: const Color(0xFF0B6E4F)),
-      ),
+      theme: buildAppTheme(),
       home: home,
     );
 
     if (user == null) return app;
 
-    // Saham diambil dari server; portofolio tiap akun disimpan di HP.
     return ChangeNotifierProvider(
       key: ValueKey(user.id),
-      create: (_) => MarketProvider(
-        DatabaseService(user.id),
-        StockService(user.token),
-        isAdmin: user.isAdmin,
-      )..loadAll(),
+      create: (_) => MarketProvider(database, user.id, isAdmin: user.isAdmin)..loadAll(),
       child: app,
     );
   }

@@ -6,6 +6,7 @@ import '../models/trade.dart';
 import '../providers/market_provider.dart';
 import '../utils/format.dart';
 import '../utils/trade_logic.dart';
+import '../widgets/gradient_panel.dart';
 import '../widgets/state_views.dart';
 
 class TradeScreen extends StatefulWidget {
@@ -74,8 +75,20 @@ class _TradeScreenState extends State<TradeScreen> {
         child: ListView(
           padding: const EdgeInsets.all(16),
           children: [
-            Text('Harga: ${rupiah(stock.price)} per lembar'),
-            Text(isBuy ? 'Saldo: ${rupiah(market.balance)}' : 'Dimiliki: $owned lot'),
+            GradientPanel(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text('${stock.name}\n${rupiah(stock.price)} per lembar'),
+                  const SizedBox(height: 8),
+                  Text(
+                    isBuy ? 'Saldo: ${rupiah(market.balance)}' : 'Dimiliki: $owned lot',
+                    style: const TextStyle(fontSize: 20, fontWeight: FontWeight.bold),
+                  ),
+                ],
+              ),
+            ),
+            const SizedBox(height: 16),
             TextFormField(
               controller: _lots,
               keyboardType: TextInputType.number,
