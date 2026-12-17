@@ -66,6 +66,20 @@ Tambahkan minimal 5 layar di folder screenshots/ lalu tampilkan di sini, contoh:
 | ![](screenshots/4_transaksi.png) | ![](screenshots/5_riwayat.png) | ![](screenshots/6_admin.png) |
 -->
 
+## Screenshot
+
+| Daftar | Portofolio | Pasar Saham |
+|:---:|:---:|:---:|
+| <img src="screenshots/daftar.jpeg" width="200"> | <img src="screenshots/portfolio.jpeg" width="200"> | <img src="screenshots/pasarsaham.jpeg" width="200"> |
+
+| Detail Saham | Riwayat | Halaman Admin |
+|:---:|:---:|:---:|
+| <img src="screenshots/detailsaham.jpeg" width="200"> | <img src="screenshots/riwayat.jpeg" width="200"> | <img src="screenshots/halamanadmin.jpeg" width="200"> |
+
+| Tambah Saham |
+|:---:|
+| <img src="screenshots/tambahsaham.jpeg" width="200"> |
+
 ## Teknologi dan Paket
 
 - **Framework:** Flutter 3.47.4, Dart 3.x, Material 3
