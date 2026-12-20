@@ -130,10 +130,7 @@ Aplikasi ini tidak bisa dijalankan di Chrome karena memakai SQLite, gunakan pera
 
 Pemeriksaan kode:
 
-```bash
-flutter analyze
-flutter test
-```
+<img src="screenshots/flutter analyze dan flutter test.png" width="200"> 
 
 Membuat APK release:
 
