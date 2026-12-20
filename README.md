@@ -146,7 +146,7 @@ flutter build apk --release
 | | |
 |---|---|
 |  **APK Release** | [**Unduh SahamKu v1.0.0**](https://github.com/ridraa116/uas-mobile-701240075-SahamKu/releases/tag/v1.0.0) |
-|  **Video Penjelasan** | [**Tonton di YouTube**](ISI-TAUTAN-VIDEO) |
+|  **Video Penjelasan** | [**Tonton di YouTube**](https://youtu.be/yM_Ta--yRMY?si=dr7FduX8zpkFjKL6) |
 ## Catatan Pemakaian AI
 
 Alat bantu AI yang dipakai: Claude (Anthropic). Bagian yang dibantu AI: kerangka kode aplikasi

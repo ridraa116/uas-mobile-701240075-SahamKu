@@ -1,10 +1,9 @@
-/// Aturan transaksi. Dipisah dari tampilan agar bisa diuji dengan unit test.
+
 const int sharesPerLot = 100;
 const int initialBalance = 100000000;
 
 int tradeTotal(int price, int lots) => price * lots * sharesPerLot;
 
-/// Harga rata-rata baru setelah membeli tambahan saham.
 double newAveragePrice({
   required int oldLots,
   required double oldAverage,
@@ -16,7 +15,7 @@ double newAveragePrice({
   return (oldLots * oldAverage + buyLots * buyPrice) / totalLots;
 }
 
-/// Mengembalikan pesan kesalahan, atau null bila jumlah lot valid.
+
 String? validateLots({
   required String? input,
   required bool isBuy,

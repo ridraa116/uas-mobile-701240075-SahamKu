@@ -178,8 +178,7 @@ class DatabaseService {
     return rows.first['balance'] as int;
   }
 
-  /// Menyimpan transaksi. Saldo, portofolio, dan riwayat diubah sekaligus;
-  /// bila salah satu gagal, semuanya dibatalkan (database transaction).
+
   Future<void> executeTrade({
     required int userId,
     required Stock stock,
